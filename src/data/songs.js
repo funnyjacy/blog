@@ -198,5 +198,15 @@ export default [
 		// 封面:网易云《天気の子 新海誠作品〜ピアノで聴くアニメ映画音楽》官方专辑封面
 		cover: '/blog/covers/kazoku-no-jikan-piano.jpg',
 		added: '2026-11-27'
+	},
+	{
+		title: '海鸥',
+		artist: '逃跑计划',
+		type: 'youtube',
+		src: 'hFVIh_XKawY',
+		duration: '3:46',
+		// 封面:网易云《回到海洋》官方专辑封面
+		cover: '/blog/covers/seagull.jpg',
+		added: '2026-11-29'
 	}
 ];
