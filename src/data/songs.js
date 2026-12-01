@@ -10,7 +10,7 @@ export default [
 		type: 'youtube',
 		src: 'tLDk2DueeMI',
 		duration: '4:45',
-		cover: 'https://p1.music.126.net/-q7msztpfj0x240RUx8PHA==/109951167145901922.jpg',
+		cover: 'https://p1.music.126.net/-q7msztpfj0x240RUx8PHA==/109951167145901922.jpg?param=160y160',
 		added: '2026-11-13'
 	},
 	{
@@ -19,7 +19,7 @@ export default [
 		type: 'youtube',
 		src: 'ar9Q4VRp71Y',
 		duration: '5:51',
-		cover: 'https://p2.music.126.net/0rtOR9T2Duf0RaL3ABl0xw==/109951171371909959.jpg',
+		cover: 'https://p2.music.126.net/0rtOR9T2Duf0RaL3ABl0xw==/109951171371909959.jpg?param=160y160',
 		added: '2026-11-13'
 	},
 	{
@@ -28,7 +28,7 @@ export default [
 		type: 'youtube',
 		src: '5W6tz-wyB9M',
 		duration: '4:37',
-		cover: 'https://p1.music.126.net/c481fAG1i1Leen0OT6gBOA==/109951167344773039.jpg',
+		cover: 'https://p1.music.126.net/c481fAG1i1Leen0OT6gBOA==/109951167344773039.jpg?param=160y160',
 		added: '2026-11-13'
 	},
 	{
@@ -46,7 +46,7 @@ export default [
 		type: 'youtube',
 		src: 'vi7W60XyOlg',
 		duration: '4:23',
-		cover: 'https://p2.music.126.net/95TcQghGMiaAl5363ZTJbA==/109951163200250165.jpg',
+		cover: 'https://p2.music.126.net/95TcQghGMiaAl5363ZTJbA==/109951163200250165.jpg?param=160y160',
 		added: '2026-11-13'
 	},
 	{
@@ -55,7 +55,7 @@ export default [
 		type: 'youtube',
 		src: 'OC6k-fm09CQ',
 		duration: '4:07',
-		cover: 'https://p2.music.126.net/mN9uAulDAUbmFleuAaUIRA==/109951165694514502.jpg',
+		cover: 'https://p2.music.126.net/mN9uAulDAUbmFleuAaUIRA==/109951165694514502.jpg?param=160y160',
 		added: '2026-11-19'
 	},
 	{
@@ -64,7 +64,7 @@ export default [
 		type: 'youtube',
 		src: 'sCYmjN6WieE',
 		duration: '4:36',
-		cover: 'https://p2.music.126.net/SL0bil-JVgUAFfHrU44KHg==/109951167953856872.jpg',
+		cover: 'https://p2.music.126.net/SL0bil-JVgUAFfHrU44KHg==/109951167953856872.jpg?param=160y160',
 		added: '2026-11-15'
 	},
 	{
@@ -73,7 +73,7 @@ export default [
 		type: 'youtube',
 		src: 'k2PxWekEQ6k',
 		duration: '6:22',
-		cover: 'https://p2.music.126.net/lWJ3BcNwHXnrpErxEDsODg==/109951174016322558.jpg',
+		cover: 'https://p2.music.126.net/lWJ3BcNwHXnrpErxEDsODg==/109951174016322558.jpg?param=160y160',
 		added: '2026-11-17'
 	},
 	{
@@ -82,7 +82,7 @@ export default [
 		type: 'youtube',
 		src: 'Q68sphWJuRI',
 		duration: '3:30',
-		cover: 'https://p2.music.126.net/pIfsA4TfWrCVZyXbdjVdGw==/109951169230403295.jpg',
+		cover: 'https://p2.music.126.net/pIfsA4TfWrCVZyXbdjVdGw==/109951169230403295.jpg?param=160y160',
 		added: '2026-11-17'
 	},
 	{
@@ -91,7 +91,7 @@ export default [
 		type: 'youtube',
 		src: '2Vv-BfVoq4g',
 		duration: '4:39',
-		cover: 'https://p2.music.126.net/99_i681E6ZE74t_xue6PUA==/109951166151204092.jpg',
+		cover: 'https://p2.music.126.net/99_i681E6ZE74t_xue6PUA==/109951166151204092.jpg?param=160y160',
 		added: '2026-11-19'
 	},
 	{
@@ -100,7 +100,7 @@ export default [
 		type: 'youtube',
 		src: 'tpH8TEkKQI4',
 		duration: '8:55',
-		cover: 'https://p2.music.126.net/UoHin_i29CVJr4gKPEY1kQ==/109951171836647530.jpg',
+		cover: 'https://p2.music.126.net/UoHin_i29CVJr4gKPEY1kQ==/109951171836647530.jpg?param=160y160',
 		added: '2026-11-19'
 	},
 	{
@@ -109,7 +109,7 @@ export default [
 		type: 'youtube',
 		src: '7MOTIeJLqbs',
 		duration: '5:02',
-		cover: 'https://p1.music.126.net/iGO5EJUvhzG0JP_O1bcT1w==/109951174178319841.jpg',
+		cover: 'https://p1.music.126.net/iGO5EJUvhzG0JP_O1bcT1w==/109951174178319841.jpg?param=160y160',
 		added: '2026-11-19'
 	},
 	{
@@ -118,7 +118,7 @@ export default [
 		type: 'youtube',
 		src: 'taz3AFYzAmQ',
 		duration: '3:26',
-		cover: 'https://p2.music.126.net/Ex-4yaDAxLRzcF8RZXbRKQ==/109951174178315299.jpg',
+		cover: 'https://p2.music.126.net/Ex-4yaDAxLRzcF8RZXbRKQ==/109951174178315299.jpg?param=160y160',
 		added: '2026-11-19'
 	},
 	{
@@ -127,7 +127,7 @@ export default [
 		type: 'youtube',
 		src: 'Ycc7ZW27VEY',
 		duration: '3:17',
-		cover: 'https://p1.music.126.net/BZZooR0SG8_wxlU3-r2FOg==/109951169986890730.jpg',
+		cover: 'https://p1.music.126.net/BZZooR0SG8_wxlU3-r2FOg==/109951169986890730.jpg?param=160y160',
 		added: '2026-11-19'
 	},
 	{
@@ -136,7 +136,7 @@ export default [
 		type: 'youtube',
 		src: 'rtOvBOTyX00',
 		duration: '4:48',
-		cover: 'https://p1.music.126.net/3b9Qtu_aVyGvJiz60M0ACw==/109951167587259721.jpg',
+		cover: 'https://p1.music.126.net/3b9Qtu_aVyGvJiz60M0ACw==/109951167587259721.jpg?param=160y160',
 		added: '2026-11-21'
 	},
 	{
@@ -208,5 +208,49 @@ export default [
 		// 封面:网易云《回到海洋》官方专辑封面
 		cover: '/blog/covers/seagull.jpg',
 		added: '2026-11-29'
+	},
+	{
+		title: 'Hana',
+		artist: '岸部真明',
+		type: 'youtube',
+		// 音源:官方 Topic 音轨,3:17 与 Spotify/网易云《Hana》专辑的 3:16 一致
+		src: 'S6RH0Ev0NqY',
+		duration: '3:17',
+		// 封面:Spotify《Hana》官方专辑封面
+		cover: '/blog/covers/hana.jpg',
+		added: '2026-12-01'
+	},
+	{
+		title: 'Sirens',
+		artist: 'Ludwig Göransson',
+		type: 'youtube',
+		// 音源:Back Lot Music 官方频道(诺兰《奥德赛》原声出品方)
+		src: 'p-Qu614bYgY',
+		duration: '2:39',
+		// 封面:网易云《The Odyssey (Original Motion Picture Soundtrack)》官方专辑封面
+		cover: '/blog/covers/sirens.jpg',
+		added: '2026-12-01'
+	},
+	{
+		title: 'Ithaca',
+		artist: 'Ludwig Göransson',
+		type: 'youtube',
+		// 音源:Ludwig Göransson 官方 Topic 音轨
+		src: '8DVfI_Muv_A',
+		duration: '5:41',
+		// 封面:同《The Odyssey》原声专辑,与 Sirens 共用一张专辑图
+		cover: '/blog/covers/sirens.jpg',
+		added: '2026-12-01'
+	},
+	{
+		title: '陪你度过漫长岁月',
+		artist: '陈奕迅',
+		type: 'youtube',
+		// 音源:电影《陪安东尼度过漫长岁月》官方主题曲 MV(GoldenSceneHK);原始录音 4:02,MV 含片头 4:12
+		src: 'KyPFyKU5Aq8',
+		duration: '4:12',
+		// 封面:网易云《陪你度过漫长岁月》官方单曲封面
+		cover: '/blog/covers/peini.jpg',
+		added: '2026-12-01'
 	}
 ];

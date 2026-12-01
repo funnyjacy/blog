@@ -140,6 +140,13 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 		align-items: center;
 		justify-content: space-between;
 	}
+	/* 链接组必须常驻 flex 不换行:nav 是 space-between 的三段,链接组若退回
+	   普通 div,里面的 inline-block 链接会在窄屏逐行折掉,header 变成两三行高
+	   (曾经只在 max-width:480px 里声明,481–819px 区间整段折行) */
+	.internal-links {
+		display: flex;
+		flex-wrap: nowrap;
+	}
 	/* 三列网格:左侧站名 / 中间链接 / 右侧主题按钮。
 
 	   只在足够宽(≥820px)时启用;更窄的宽度三列放不下,网格会把站名挤成
@@ -212,10 +219,6 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 		}
 		.theme-toggle {
 			padding: 0.3em;
-		}
-		.internal-links {
-			display: flex;
-			flex-wrap: nowrap;
 		}
 	}
 </style>

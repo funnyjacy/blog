@@ -32,7 +32,7 @@ const { title, description, image = FallbackImage } = Astro.props;
 	rel="alternate"
 	type="application/rss+xml"
 	title={SITE_TITLE}
-	href={new URL('rss.xml', Astro.site)}
+	href={new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/rss.xml`, Astro.site)}
 />
 <meta name="generator" content={Astro.generator} />
 <meta name="google-site-verification" content="LZC7pm5hUT5bzwfi-LQVzgNpq-d160hCYX25VHvk7Tc" />

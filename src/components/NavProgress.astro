@@ -38,6 +38,9 @@
 		let shown = false; // 条是否已经亮出来过(没过 SHOW_DELAY 时为 false)
 		let creepTimer = null;
 		let showTimer = null;
+		// 当前文档的 pathname+search(忽略 hash):popstate 时对比它判断是不是真换页
+		const locKey = () => location.pathname + location.search;
+		let lastKey = locKey();
 
 		function write(v) {
 			const b = $bar();
@@ -154,9 +157,21 @@
 		// 新文档已就位、旧文档已移除:把条接续点亮
 		document.addEventListener('astro:after-swap', revealCurrent);
 		// 换页完成:冲线 → 停留 → 淡出(首屏加载也会触发,靠 running 挡掉)
-		document.addEventListener('astro:page-load', finish);
-		// 浏览器前进/后退同样走 SPA 换页流程,起条后由上面两个事件收尾
-		window.addEventListener('popstate', () => start());
+		document.addEventListener('astro:page-load', () => {
+			// 记录当前文档的真实 URL,供 popstate 区分"换页"与"仅 hash 变化"
+			lastKey = locKey();
+			finish();
+		});
+		// 浏览器前进/后退同样走 SPA 换页流程,起条后由上面两个事件收尾。
+		// 但文章目录的锚点跳转只改 hash,浏览器后退回来也发 popstate,却不会
+		// 触发 astro:page-load → 起了条没人收尾,条会永久挂在页面顶部继续爬。
+		// 所以只有 pathname+search 真的变了才起条。
+		window.addEventListener('popstate', () => {
+			const k = locKey();
+			if (k === lastKey) return;
+			lastKey = k;
+			start();
+		});
 	})();
 </script>
 
