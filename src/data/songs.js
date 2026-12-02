@@ -252,5 +252,16 @@ export default [
 		// 封面:网易云《陪你度过漫长岁月》官方单曲封面
 		cover: '/blog/covers/peini.jpg',
 		added: '2026-12-01'
+	},
+	{
+		title: '風のように ～ Main Theme',
+		artist: 'S.E.N.S.',
+		type: 'youtube',
+		// 音源:S.E.N.S. 官方 Topic 音轨;日剧《あすなろ白書》(爱情白皮书,1993)主题曲
+		src: 'KBVJSxHBouE',
+		duration: '5:07',
+		// 封面:《あすなろ白書》原声带官方封面(从官方 Topic 视频缩略图裁成方形)
+		cover: '/blog/covers/kaze-no-youni.jpg',
+		added: '2026-12-01'
 	}
 ];
