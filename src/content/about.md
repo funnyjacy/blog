@@ -4,6 +4,10 @@
 
 主要记录我的个人随想，偶尔也会记录一些杂谈
 
+首页背景里游动的 ASCII 锦鲤，出自 [ascii-pond](https://github.com/stqfdyr/ascii-pond)（MIT 许可），感谢原作者 stqfdyr 的开源，本站只在其基础上调整了配色。
+
+本站源代码：[funnyjacy/blog](https://github.com/funnyjacy/blog)。
+
 联系方式
 
 <a href="https://t.me/funnyjacy" class="tg-link" aria-label="Telegram" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; vertical-align: middle;">

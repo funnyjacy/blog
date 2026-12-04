@@ -19,6 +19,8 @@ const posts = (await getCollection('blog')).sort(
 	</head>
 	<body>
 		<Header />
+		<!-- 锦鲤池背景:整页背景由页面脚本挂成 fixed canvas,锦鲤在文章列表背后游动 -->
+		<div id="pond" class="pond-bg" aria-hidden="true"></div>
 		<main>
 			<ul class="post-list">
 				{
@@ -35,6 +37,41 @@ const posts = (await getCollection('blog')).sort(
 			</ul>
 		</main>
 		<Footer />
+		<script>
+			import { mount } from '../lib/ascii-pond/pond.js';
+
+			// 锦鲤池挂到首页背景。SPA 换页后模块脚本不重跑,包成函数监听 astro:page-load;
+			// 只在首页挂,离开首页(SPA 换到别的页)时销毁,避免在其它页空跑模拟。
+			const HOME = '/blog';
+			let pond = null;
+			const isHome = () => location.pathname.replace(/\/+$/, '') === HOME;
+
+			function startPond() {
+				const host = document.getElementById('pond');
+				if (!host || pond || !isHome()) return;
+				pond = mount(host, {
+					fixed: true,
+					theme: 'auto',
+					// 鱼绕开顶部导航,并在正文文字区下方自动淡出,免得盖住标题和日期
+					avoid: 'header, main',
+					// 点击正文/链接不投食(否则点标题会被吃掉),只在水面空白处投食
+					ignore: 'a, button, input, textarea, select, label, header, footer, main',
+					// 让字符块底色融进首页的 #fff / #16181d,避免出现色块
+					palette: {
+						dark: { page: [22, 24, 29], bg: [22, 24, 29] },
+						light: { page: [255, 255, 255], bg: [255, 255, 255] },
+					},
+				});
+			}
+			function stopPond() {
+				if (!pond) return;
+				pond.destroy();
+				pond = null;
+			}
+			document.addEventListener('astro:page-load', startPond);
+			document.addEventListener('astro:before-swap', stopPond);
+			if (isHome()) startPond();
+		</script>
 		<script>
 			// 留言数:giscus 的讨论就是仓库里的 GitHub Discussions,公开 REST 接口无需 token。
 			// 一次拉全部讨论按标题匹配文章路径;失败=不显示(与 0 评论视觉一致)。
@@ -92,6 +129,19 @@ const posts = (await getCollection('blog')).sort(
 </html>
 
 <style>
+	/* 锦鲤池背景:fixed 铺满视口,置于内容之下、body 背景之上。不拦截点击 */
+	.pond-bg {
+		position: fixed;
+		inset: 0;
+		z-index: -1;
+		pointer-events: none;
+	}
+	/* 正文/页脚浮在锦鲤之上,背景鱼不盖住文字 */
+	main,
+	footer {
+		position: relative;
+		z-index: 0;
+	}
 	.post-list {
 		list-style: none;
 		/* 全局 main 已加宽到 880px,首页列表收回原宽度并居中,
