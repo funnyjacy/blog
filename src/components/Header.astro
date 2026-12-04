@@ -170,6 +170,20 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 		border-bottom: 4px solid transparent;
 		text-decoration: none;
 		white-space: nowrap;
+		/* 颜色、下划线颜色都平滑过渡:hover/active 切换不再生硬 */
+		transition:
+			color 0.18s ease,
+			border-bottom-color 0.18s ease,
+			opacity 0.12s ease;
+	}
+	/* hover:文字转强调色 + 下划线淡入 */
+	nav a:hover {
+		color: var(--accent);
+		border-bottom-color: color-mix(in srgb, var(--accent) 45%, transparent);
+	}
+	/* 按下瞬间轻微变淡,给点击一个即时反馈 */
+	nav a:active {
+		opacity: 0.55;
 	}
 	nav a.active {
 		text-decoration: none;

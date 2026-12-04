@@ -19,8 +19,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const { title, description, image = FallbackImage } = Astro.props;
 ---
 
-<!-- SPA 模式:点击链接不整页跳转,后台换内容,不转圈不闪 -->
-<ClientRouter />
+<!-- SPA 模式:点击链接不整页跳转,后台换内容,不转圈不闪。默认 fade 过渡让换页更平滑 -->
+<ClientRouter default:transition="fade" />
 
 <!-- Global Metadata -->
 <meta charset="utf-8" />
