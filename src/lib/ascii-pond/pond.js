@@ -7,6 +7,7 @@
 // kind of creature lives in its species module (koi.js is one): see `species` below.
 import { TAU, clamp, rand, smoothstep, packRgb, lineGlyph, compact } from "./util.js";
 import { koi } from "./koi.js";
+import { jellyfish } from "./jellyfish.js";
 
 /**
  * Species available by name. A species is an object with:
@@ -19,7 +20,7 @@ import { koi } from "./koi.js";
  * Each creature needs `species` and a `depth` (0 deep … 1 surface; draw order); setting `gone`
  * on one removes it after the step.
  */
-export const SPECIES = { koi };
+export const SPECIES = { koi, jellyfish };
 
 // ─── palette ────────────────────────────────────────────────────────────────
 // The page background and the tile background (bg) differ on purpose: tiles are

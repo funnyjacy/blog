@@ -40,33 +40,50 @@ const posts = (await getCollection('blog')).sort(
 		<script>
 			import { mount } from '../lib/ascii-pond/pond.js';
 
-			// 锦鲤池挂到首页背景。SPA 换页后模块脚本不重跑,包成函数监听 astro:page-load;
+			// 水母池挂到首页背景。SPA 换页后模块脚本不重跑,包成函数监听 astro:page-load;
 			// 只在首页挂,离开首页(SPA 换到别的页)时销毁,避免在其它页空跑模拟。
 			const HOME = '/blog';
 			let pond = null;
 			const isHome = () => location.pathname.replace(/\/+$/, '') === HOME;
+			// 站点的明暗是给 <html> 加 dark 类切换的,和引擎默认跟随的系统 prefers-color-scheme
+			// 是两回事。所以主题用固定值,再自己把站点的实际状态同步过去。
+			const siteIsLight = () => !document.documentElement.classList.contains('dark');
 
 			function startPond() {
 				const host = document.getElementById('pond');
 				if (!host || pond || !isHome()) return;
 				pond = mount(host, {
 					fixed: true,
-					theme: 'auto',
-					// 鱼绕开顶部导航,并在正文文字区下方自动淡出,免得盖住标题和日期
-					avoid: 'header, main',
-					// 点击正文/链接不投食(否则点标题会被吃掉),只在水面空白处投食
-					ignore: 'a, button, input, textarea, select, label, header, footer, main',
+					theme: siteIsLight() ? 'light' : 'dark',
+					species: [{ type: 'jellyfish' }],
+					// 水母不进食：关掉点击投食，只留水波
+					feed: false,
+					// 只避让顶部导航；水母在正文下方会自动淡到很浅，可以自由漂过文字
+					avoid: 'header',
 					// 让字符块底色融进首页的 #fff / #16181d,避免出现色块
 					palette: {
 						dark: { page: [22, 24, 29], bg: [22, 24, 29] },
-						light: { page: [255, 255, 255], bg: [255, 255, 255] },
+						// 白底上字符透明度会被稀释得很淡,浅色模式提高整体不透明度
+						light: { page: [255, 255, 255], bg: [255, 255, 255], alpha: 1, depthFloor: 0.9 },
 					},
 				});
+				watchSiteTheme();
 			}
 			function stopPond() {
 				if (!pond) return;
 				pond.destroy();
 				pond = null;
+				themeObserver?.disconnect();
+				themeObserver = null;
+			}
+			// 站点主题类是点击后才切换的,没有事件可听,用 MutationObserver 盯 <html> 的 class。
+			let themeObserver = null;
+			function watchSiteTheme() {
+				themeObserver?.disconnect();
+				themeObserver = new MutationObserver(() => {
+					if (pond) pond.setTheme(siteIsLight());
+				});
+				themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 			}
 			document.addEventListener('astro:page-load', startPond);
 			document.addEventListener('astro:before-swap', stopPond);

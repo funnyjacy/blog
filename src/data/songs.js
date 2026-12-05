@@ -263,5 +263,16 @@ export default [
 		// 封面:《あすなろ白書》原声带官方封面(从官方 Topic 视频缩略图裁成方形)
 		cover: '/blog/covers/kaze-no-youni.jpg',
 		added: '2026-12-01'
+	},
+	{
+		title: 'Crazy For You',
+		artist: 'Lana Del Rey',
+		type: 'youtube',
+		// 音源:Atlantic Records 官方音轨(收录于《Grand Theft Auto VI: The Album》,2026)
+		src: 'k9JZXiQifHQ',
+		duration: '3:43',
+		// 封面:《Grand Theft Auto VI: The Album》官方专辑封面
+		cover: '/blog/covers/crazy-for-you.jpg',
+		added: '2026-12-05'
 	}
 ];

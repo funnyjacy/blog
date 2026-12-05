@@ -4,7 +4,7 @@
 
 主要记录我的个人随想，偶尔也会记录一些杂谈
 
-首页背景里游动的 ASCII 锦鲤，出自 [ascii-pond](https://github.com/stqfdyr/ascii-pond)（MIT 许可），感谢原作者 stqfdyr 的开源，本站只在其基础上调整了配色。
+首页背景里游动的 ASCII 水母，是对 [ascii-pond](https://github.com/stqfdyr/ascii-pond)（MIT 许可，感谢原作者 stqfdyr 开源）的改造：我新写了一个水母物种，让它们在页面上缓缓脉动、漂游。这部分开源在 [funnyjacy/ascii-jellyfish](https://github.com/funnyjacy/ascii-jellyfish)，实际效果见[演示](https://funnyjacy.github.io/blog/)。
 
 本站源代码：[funnyjacy/blog](https://github.com/funnyjacy/blog)。
 
