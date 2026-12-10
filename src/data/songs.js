@@ -274,5 +274,16 @@ export default [
 		// 封面:《Grand Theft Auto VI: The Album》官方专辑封面
 		cover: '/blog/covers/crazy-for-you.jpg',
 		added: '2026-12-05'
+	},
+	{
+		title: 'Only Time',
+		artist: 'Enya',
+		type: 'youtube',
+		// 音源:enyatv 官方 4K MV(收录于《A Day Without Rain》,2000)
+		src: '7wfYIMyS_dI',
+		duration: '3:38',
+		// 封面:《A Day Without Rain》官方专辑封面
+		cover: '/blog/covers/only-time.jpg',
+		added: '2026-12-08'
 	}
 ];
