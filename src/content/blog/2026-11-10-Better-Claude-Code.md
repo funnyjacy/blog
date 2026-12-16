@@ -2,6 +2,7 @@
 title: Better Claude Code
 description: 我的 Claude Code 增强技巧：模型选用、Skill 与插件工具，持续更新
 pubDate: 2026-11-10
+category: 教程
 ---
 
 我不是一个优秀的程序员，几乎不会手写代码（古法编程）。但用了这么久的 Agent 之后，我确实攒下一些自己的心得——这些技巧实实在在地增强了 Agent 的能力，我相信它们也能帮到别人。

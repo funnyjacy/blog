@@ -20,16 +20,22 @@ const posts = (await getCollection('blog')).sort(
 	<body>
 		<Header />
 		<main>
+			<div class="tabs" role="tablist" aria-label="文章分类">
+				<button type="button" class="tab" role="tab" aria-selected="true" data-filter="all">全部</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" data-filter="video">视频</button>
+				<button type="button" class="tab" role="tab" aria-selected="false" data-filter="tutorial">教程</button>
+			</div>
 			<ul class="post-list">
 				{
 					posts.map((post) => (
-						<li>
+						<li data-kind={post.data.video ? 'video' : post.data.category === '教程' ? 'tutorial' : ''}>
 							<span class="date">
 								<FormattedDate date={post.data.pubDate} />
 							</span>
 							<a href={`${base}${post.id}/`}>
 								{post.data.title}
-								{post.data.video && <span class="video-tag">视频</span>}
+								{post.data.video && <span class="tag tag-video">视频</span>}
+								{post.data.category === '教程' && <span class="tag tag-tutorial">教程</span>}
 							</a>
 							<span class="comment-count" data-path={`${base}${post.id}/`} hidden></span>
 						</li>
@@ -90,6 +96,24 @@ const posts = (await getCollection('blog')).sort(
 					.catch(() => {});
 			}
 			document.addEventListener('astro:page-load', loadCommentCounts);
+
+			// 分类切换:全部 / 视频 / 教程。只按 data-kind 显示/隐藏 li,不重新渲染列表
+			function initTabs() {
+				const tabs = document.querySelectorAll<HTMLElement>('.tab');
+				const items = document.querySelectorAll<HTMLElement>('.post-list li');
+				if (!tabs.length) return;
+				const apply = (filter: string) => {
+					tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.filter === filter)));
+					items.forEach((li) => {
+						li.hidden = !(filter === 'all' || li.dataset.kind === filter);
+					});
+				};
+				tabs.forEach((t) => {
+					t.onclick = () => apply(t.dataset.filter ?? 'all');
+				});
+				apply('all');
+			}
+			document.addEventListener('astro:page-load', initTabs);
 		</script>
 	</body>
 </html>
@@ -102,6 +126,42 @@ const posts = (await getCollection('blog')).sort(
 		max-width: 720px;
 		margin: 0 auto;
 		padding: 0;
+	}
+	.tabs {
+		max-width: 720px;
+		margin: 0 auto 1em;
+		display: flex;
+		gap: 1.4em;
+	}
+	/* 文字 + 下划线风格:不用胶囊/描边,和顶部导航、本站"干净文字列表"一致 */
+	.tab {
+		font: inherit;
+		font-size: 0.85em;
+		color: rgb(var(--gray));
+		background: none;
+		border: 0;
+		padding: 0 0 0.35em;
+		cursor: pointer;
+		position: relative;
+	}
+	.tab:hover {
+		color: rgb(var(--gray-dark));
+	}
+	.tab[aria-selected='true'] {
+		color: rgb(var(--black));
+		font-weight: 700;
+	}
+	.tab[aria-selected='true']::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 2px;
+		background: rgb(var(--black));
+	}
+	.post-list li[hidden] {
+		display: none;
 	}
 	.post-list li {
 		display: flex;
@@ -128,16 +188,31 @@ const posts = (await getCollection('blog')).sort(
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
-	.video-tag {
+	/* 标题后的分类小标签:视频=灰,教程=橙,色相区分 */
+	.tag {
 		display: inline-block;
 		margin-left: 0.45em;
 		padding: 0.05em 0.4em;
 		font-size: 0.7em;
 		line-height: 1.4;
-		color: rgb(var(--gray-dark));
-		background: rgba(var(--gray-light), 70%);
 		border-radius: 4px;
 		vertical-align: 0.15em;
 		white-space: nowrap;
+	}
+	.tag-video {
+		color: #1c7a3a;
+		background: #d8f5df;
+	}
+	:global(html.dark) .tag-video {
+		color: #6fe08a;
+		background: rgba(80, 220, 120, 0.16);
+	}
+	.tag-tutorial {
+		color: #9a4e00;
+		background: #ffe8cc;
+	}
+	:global(html.dark) .tag-tutorial {
+		color: #ffb86b;
+		background: rgba(255, 160, 60, 0.18);
 	}
 </style>
