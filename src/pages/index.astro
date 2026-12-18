@@ -10,6 +10,26 @@ const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL :
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+// 从 markdown 正文提取一段纯文本摘要(description 缺失时用):
+// 去掉代码块、图片、链接语法、HTML 标签、上标符号和标题/强调等 markdown 标记
+function excerpt(body: string | undefined, max = 120): string {
+	if (!body) return '';
+	const text = body
+		.replace(/```[\s\S]*?```/g, ' ')
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/[#>*_`~]/g, '')
+		.replace(/\$[^$]*\$/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim();
+	return text.length > max ? text.slice(0, max) + '…' : text;
+}
+const previews = posts.map((p) => {
+	const desc = p.data.description?.trim();
+	return desc ? desc : excerpt(p.body);
+});
 ---
 
 <!doctype html>
@@ -27,15 +47,18 @@ const posts = (await getCollection('blog')).sort(
 			</div>
 			<ul class="post-list">
 				{
-					posts.map((post) => (
+					posts.map((post, i) => (
 						<li data-kind={post.data.video ? 'video' : post.data.category === '教程' ? 'tutorial' : ''}>
 							<span class="date">
 								<FormattedDate date={post.data.pubDate} />
 							</span>
-							<a href={`${base}${post.id}/`}>
-								{post.data.title}
-								{post.data.video && <span class="tag tag-video">视频</span>}
-								{post.data.category === '教程' && <span class="tag tag-tutorial">教程</span>}
+							<a class="post-link" href={`${base}${post.id}/`}>
+								<span class="post-title">
+									{post.data.title}
+									{post.data.video && <span class="tag tag-video">视频</span>}
+									{post.data.category === '教程' && <span class="tag tag-tutorial">教程</span>}
+								</span>
+								{previews[i] && <span class="post-excerpt">{previews[i]}</span>}
 							</a>
 							<span class="comment-count" data-path={`${base}${post.id}/`} hidden></span>
 						</li>
@@ -165,13 +188,35 @@ const posts = (await getCollection('blog')).sort(
 	}
 	.post-list li {
 		display: flex;
-		align-items: baseline;
+		/* 标题+预览两行后,日期改为顶部对齐(和标题首行齐平) */
+		align-items: flex-start;
 		gap: 0.75em;
-		padding: 0.35em 0;
+		padding: 0.5em 0;
 	}
 	.post-list li > a {
-		/* 标题占满剩余空间,评论数因此被推到行尾右对齐 */
+		/* 链接区块占满剩余空间,评论数因此被推到行尾右对齐 */
 		flex: 1;
+		min-width: 0;
+	}
+	.post-link {
+		display: block;
+		text-decoration: none;
+	}
+	.post-title {
+		display: block;
+	}
+	.post-excerpt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		margin-top: 0.2em;
+		font-size: 0.78em;
+		line-height: 1.5;
+		color: rgb(var(--gray));
+	}
+	.post-link:hover .post-title {
+		text-decoration: underline;
 	}
 	.date {
 		flex-shrink: 0;
@@ -180,6 +225,8 @@ const posts = (await getCollection('blog')).sort(
 		font-size: 0.8em;
 		color: rgb(var(--gray));
 		font-variant-numeric: tabular-nums;
+		/* 顶部对齐时用一点上内边距,让日期和标题首行齐平 */
+		padding-top: 0.25em;
 	}
 	.comment-count {
 		flex-shrink: 0;

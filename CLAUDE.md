@@ -5,6 +5,7 @@
 个人博客(Astro),部署在 https://funnyjacy.github.io/blog/ 。日常使用规则见 README.md。
 
 ## 开发规则
+
 - 一定要坚持Astro的静态，快速，简洁原则，如果解决方案会引入大量js负担必须向用户警告
 
 ## Git 提交规则(重要)
