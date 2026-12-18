@@ -215,6 +215,11 @@ const previews = posts.map((p) => {
 		line-height: 1.5;
 		color: rgb(var(--gray));
 	}
+	/* 全局 .post-list a:hover 会给整个链接加下划线,连预览文字一起划;
+	   这里覆盖成只给标题加下划线 */
+	.post-list .post-link:hover {
+		text-decoration: none;
+	}
 	.post-link:hover .post-title {
 		text-decoration: underline;
 	}
