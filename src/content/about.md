@@ -4,7 +4,7 @@
 
 喜欢观察社会热点与时政，爱好打羽毛球，只吃汕头肠粉，不吃广式肠粉；最喜欢的博主是老周横眉。
 
-本站源代码：funnyjacy/blog，发现错误欢迎提 PR，也欢迎参与这个博客项目 👏。
+本站源代码：[funnyjacy/blog](https://github.com/funnyjacy/blog)，发现错误欢迎提 PR，也欢迎参与这个博客项目 👏。
 
 联系方式
 
