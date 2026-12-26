@@ -1,0 +1,170 @@
+---
+// 顶部飘雪动效(还原 Threads 官方冬季彩蛋):纯静态 HTML + SVG + CSS 实现,零运行时 JS 负担。
+// 造型为 Threads 官方极简六角圆头星形(三条 60° 交叉圆头线段),构建时用确定性伪随机生成三层景深参数。
+const FLAKE_COUNT = 28;
+
+function seeded(seed: number): number {
+	const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+	return x - Math.floor(x);
+}
+
+const flakes = Array.from({ length: FLAKE_COUNT }, (_, i) => {
+	// 按列均匀铺开再加微扰,避免雪花在某一侧扎堆
+	const baseLeft = ((i + 0.5) / FLAKE_COUNT) * 96 + 2;
+	const jitter = (seeded(i + 1) - 0.5) * 3.5;
+	const left = Math.max(1, Math.min(99, baseLeft + jitter));
+
+	// 三层景深:远景小而淡、中景适中、近景清晰略大
+	const layer = i % 3;
+	const size =
+		layer === 0
+			? 7 + seeded(i + 101) * 2.5
+			: layer === 1
+				? 10 + seeded(i + 101) * 3
+				: 13 + seeded(i + 101) * 3.5;
+	const duration =
+		layer === 0
+			? 11 + seeded(i + 201) * 4
+			: layer === 1
+				? 8.5 + seeded(i + 201) * 3
+				: 6.5 + seeded(i + 201) * 2.5;
+	// 负延迟让首屏打开时雪花已在空中均匀分布
+	const delay = -seeded(i + 301) * duration;
+	const drift = (seeded(i + 401) - 0.5) * 38;
+	const spinDur = 6 + seeded(i + 601) * 8;
+	const spinDelay = -seeded(i + 701) * spinDur;
+	const spinDir = i % 2 === 0 ? 1 : -1;
+	const opacity =
+		layer === 0
+			? 0.28 + seeded(i + 501) * 0.18
+			: layer === 1
+				? 0.52 + seeded(i + 501) * 0.2
+				: 0.78 + seeded(i + 501) * 0.2;
+
+	return {
+		style: [
+			`left:${left.toFixed(2)}%`,
+			`--size:${size.toFixed(1)}px`,
+			`--dur:${duration.toFixed(2)}s`,
+			`--delay:${delay.toFixed(2)}s`,
+			`--drift:${drift.toFixed(1)}px`,
+			`--spin-dur:${spinDur.toFixed(2)}s`,
+			`--spin-delay:${spinDelay.toFixed(2)}s`,
+			`--spin-end:${spinDir * 360}deg`,
+			`--alpha:${opacity.toFixed(2)}`,
+		].join(';'),
+	};
+});
+---
+
+<div class="snowfall" aria-hidden="true" transition:persist="snowfall">
+	<svg class="snowfall-defs" width="0" height="0" focusable="false">
+		<defs>
+			<!-- Threads 官方极简六角星形雪花:三条 60° 交叉圆头线段 -->
+			<symbol id="threads-snowflake" viewBox="0 0 24 24">
+				<g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+					<line x1="12" y1="3" x2="12" y2="21" />
+					<line x1="4.21" y1="7.5" x2="19.79" y2="16.5" />
+					<line x1="19.79" y1="7.5" x2="4.21" y2="16.5" />
+				</g>
+			</symbol>
+		</defs>
+	</svg>
+	{
+		flakes.map((f) => (
+			<span class="flake" style={f.style}>
+				<svg class="flake-glyph" viewBox="0 0 24 24" focusable="false">
+					<use href="#threads-snowflake" />
+				</svg>
+			</span>
+		))
+	}
+</div>
+
+<style>
+	.snowfall {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 220px;
+		overflow: hidden;
+		pointer-events: none;
+		z-index: 20;
+		/* 底部自然消融,避免生硬截断线 */
+		-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, #000 45%, transparent 100%);
+		mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.95) 0%, #000 45%, transparent 100%);
+	}
+	.snowfall-defs {
+		position: absolute;
+		width: 0;
+		height: 0;
+		overflow: hidden;
+	}
+	.flake {
+		position: absolute;
+		top: -18px;
+		width: var(--size);
+		height: var(--size);
+		/* 浅色模式用柔和冷灰蓝,白底清晰克制不抢导航文字 */
+		color: #8fa6c9;
+		opacity: var(--alpha);
+		will-change: transform;
+		animation: snow-fall var(--dur) linear var(--delay) infinite;
+	}
+	:global(html.dark) .flake {
+		/* 暗色模式还原 Threads 纯白星形雪花 */
+		color: #ffffff;
+	}
+	.flake-glyph {
+		display: block;
+		width: 100%;
+		height: 100%;
+		will-change: transform;
+		animation: snow-spin var(--spin-dur) linear var(--spin-delay) infinite;
+	}
+	@keyframes snow-fall {
+		0% {
+			transform: translate3d(0, 0, 0);
+		}
+		50% {
+			transform: translate3d(var(--drift), 120px, 0);
+		}
+		100% {
+			transform: translate3d(calc(var(--drift) * 0.4), 240px, 0);
+		}
+	}
+	@keyframes snow-spin {
+		from {
+			transform: rotate(0deg);
+		}
+		to {
+			transform: rotate(var(--spin-end));
+		}
+	}
+	@media (max-width: 600px) {
+		.snowfall {
+			height: 165px;
+		}
+		/* 窄屏减半密度,保持克制不遮挡导航文字 */
+		.flake:nth-child(odd) {
+			display: none;
+		}
+		@keyframes snow-fall {
+			0% {
+				transform: translate3d(0, 0, 0);
+			}
+			50% {
+				transform: translate3d(calc(var(--drift) * 0.6), 92px, 0);
+			}
+			100% {
+				transform: translate3d(calc(var(--drift) * 0.25), 184px, 0);
+			}
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.snowfall {
+			display: none;
+		}
+	}
+</style>
