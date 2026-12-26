@@ -1,7 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { getCollection } from 'astro:content';
@@ -11,25 +10,23 @@ const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
-// 从 markdown 正文提取一段纯文本摘要(description 缺失时用):
-// 去掉代码块、图片、链接语法、HTML 标签、上标符号和标题/强调等 markdown 标记
-function excerpt(body: string | undefined, max = 120): string {
-	if (!body) return '';
-	const text = body
-		.replace(/```[\s\S]*?```/g, ' ')
-		.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-		.replace(/<[^>]+>/g, ' ')
-		.replace(/[#>*_`~]/g, '')
-		.replace(/\$[^$]*\$/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim();
-	return text.length > max ? text.slice(0, max) + '…' : text;
+// 按年份降序分组
+const groups: Array<{ year: number; posts: typeof posts }> = [];
+for (const post of posts) {
+	const year = post.data.pubDate.getFullYear();
+	const last = groups[groups.length - 1];
+	if (last && last.year === year) {
+		last.posts.push(post);
+	} else {
+		groups.push({ year, posts: [post] });
+	}
 }
-const previews = posts.map((p) => {
-	const desc = p.data.description?.trim();
-	return desc ? desc : excerpt(p.body);
-});
+
+function formatMonthDay(date: Date): string {
+	const m = String(date.getMonth() + 1).padStart(2, '0');
+	const d = String(date.getDate()).padStart(2, '0');
+	return `${m}-${d}`;
+}
 ---
 
 <!doctype html>
@@ -38,35 +35,45 @@ const previews = posts.map((p) => {
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
-		<Header />
+		<Header/>
 		<main>
-			<div class="tabs" role="tablist" aria-label="文章分类">
-				<button type="button" class="tab" role="tab" aria-selected="true" data-filter="all">全部</button>
-				<button type="button" class="tab" role="tab" aria-selected="false" data-filter="video">视频</button>
-				<button type="button" class="tab" role="tab" aria-selected="false" data-filter="tutorial">教程</button>
-			</div>
-			<ul class="post-list">
+			<div class="archive">
+				<div class="tabs" role="tablist" aria-label="文章分类">
+					<button type="button" class="tab" role="tab" aria-selected="true" data-filter="all">全部</button>
+					<button type="button" class="tab" role="tab" aria-selected="false" data-filter="video">视频</button>
+					<button type="button" class="tab" role="tab" aria-selected="false" data-filter="tutorial">教程</button>
+				</div>
 				{
-					posts.map((post, i) => (
-						<li data-kind={post.data.video ? 'video' : post.data.category === '教程' ? 'tutorial' : ''}>
-							<span class="date">
-								<FormattedDate date={post.data.pubDate} />
-							</span>
-							<a class="post-link" href={`${base}${post.id}/`}>
-								<span class="post-title">
-									{post.data.title}
-									{post.data.video && <span class="tag tag-video">视频</span>}
-									{post.data.category === '教程' && <span class="tag tag-tutorial">教程</span>}
-								</span>
-								{previews[i] && <span class="post-excerpt">{previews[i]}</span>}
-							</a>
-							<span class="comment-count" data-path={`${base}${post.id}/`} hidden></span>
-						</li>
+					groups.map((group) => (
+						<section class="year-group">
+							<h2 class="year-heading" aria-label={`${group.year} 年`}>
+								{group.year}
+							</h2>
+							<ul class="post-list">
+								{group.posts.map((post) => (
+									<li data-kind={post.data.video ? 'video' : post.data.category === '教程' ? 'tutorial' : ''}>
+										<a class="post-link" href={`${base}${post.id}/`}>
+											<span class="post-title">
+												<span class="title-text">{post.data.title}</span>
+												{post.data.video && <span class="tag tag-video">视频</span>}
+												{post.data.category === '教程' && <span class="tag tag-tutorial">教程</span>}
+											</span>
+											<span class="post-meta">
+												<span class="comment-count" data-path={`${base}${post.id}/`} hidden></span>
+												<time class="date" datetime={post.data.pubDate.toISOString()}>
+													{formatMonthDay(post.data.pubDate)}
+												</time>
+											</span>
+										</a>
+									</li>
+								))}
+							</ul>
+						</section>
 					))
 				}
-			</ul>
+			</div>
 		</main>
-		<Footer />
+		<Footer/>
 		<script>
 			// 留言数:giscus 的讨论就是仓库里的 GitHub Discussions,公开 REST 接口无需 token。
 			// 一次拉全部讨论按标题匹配文章路径;失败=不显示(与 0 评论视觉一致)。
@@ -120,15 +127,21 @@ const previews = posts.map((p) => {
 			}
 			document.addEventListener('astro:page-load', loadCommentCounts);
 
-			// 分类切换:全部 / 视频 / 教程。只按 data-kind 显示/隐藏 li,不重新渲染列表
+			// 分类切换:全部 / 视频 / 教程。只按 data-kind 显示/隐藏 li,并同步隐藏空年份组
 			function initTabs() {
 				const tabs = document.querySelectorAll<HTMLElement>('.tab');
-				const items = document.querySelectorAll<HTMLElement>('.post-list li');
+				const groups = document.querySelectorAll<HTMLElement>('.year-group');
 				if (!tabs.length) return;
 				const apply = (filter: string) => {
 					tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.filter === filter)));
-					items.forEach((li) => {
-						li.hidden = !(filter === 'all' || li.dataset.kind === filter);
+					groups.forEach((group) => {
+						let visible = 0;
+						group.querySelectorAll<HTMLElement>('.post-list li').forEach((li) => {
+							const show = filter === 'all' || li.dataset.kind === filter;
+							li.hidden = !show;
+							if (show) visible++;
+						});
+						group.hidden = visible === 0;
 					});
 				};
 				tabs.forEach((t) => {
@@ -142,21 +155,17 @@ const previews = posts.map((p) => {
 </html>
 
 <style>
-	.post-list {
-		list-style: none;
-		/* 全局 main 已加宽到 880px,首页列表收回原宽度并居中,
-		   保持加宽前列表原本的视觉位置 */
+	.archive {
+		/* 全局 main 已加宽到 880px,首页列表收回 720px 并居中 */
 		max-width: 720px;
 		margin: 0 auto;
-		padding: 0;
 	}
 	.tabs {
-		max-width: 720px;
-		margin: 0 auto 1em;
+		margin: 0 0 1.6em;
 		display: flex;
 		gap: 1.4em;
 	}
-	/* 文字 + 下划线风格:不用胶囊/描边,和顶部导航、本站"干净文字列表"一致 */
+	/* 文字 + 下划线风格:不用胶囊/描边,和顶部导航一致 */
 	.tab {
 		font: inherit;
 		font-size: 0.85em;
@@ -166,6 +175,7 @@ const previews = posts.map((p) => {
 		padding: 0 0 0.35em;
 		cursor: pointer;
 		position: relative;
+		transition: color 0.18s ease;
 	}
 	.tab:hover {
 		color: rgb(var(--gray-dark));
@@ -183,72 +193,81 @@ const previews = posts.map((p) => {
 		height: 2px;
 		background: rgb(var(--black));
 	}
+	.year-group {
+		position: relative;
+		margin-bottom: 2.2em;
+	}
+	.year-group[hidden] {
+		display: none;
+	}
+	.year-heading {
+		font-size: 1.05em;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		font-variant-numeric: tabular-nums;
+		color: rgba(var(--gray), 0.72);
+		margin: 0 0 0.55em;
+		padding-bottom: 0.4em;
+		border-bottom: 1px solid rgba(var(--gray-light), 0.9);
+	}
+	.post-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
 	.post-list li[hidden] {
 		display: none;
 	}
-	.post-list li {
-		display: flex;
-		/* 标题+预览两行后,日期改为顶部对齐(和标题首行齐平) */
-		align-items: flex-start;
-		gap: 0.75em;
-		padding: 0.5em 0;
-	}
-	.post-list li > a {
-		/* 链接区块占满剩余空间,评论数因此被推到行尾右对齐 */
-		flex: 1;
-		min-width: 0;
-	}
 	.post-link {
-		display: block;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1em;
+		margin: 0 -0.65em;
+		padding: 0.5em 0.65em;
+		border-radius: 8px;
+		color: rgb(var(--black));
 		text-decoration: none;
+		transition:
+			background-color 0.16s ease,
+			color 0.16s ease;
 	}
-	.post-title {
-		display: block;
-	}
-	.post-excerpt {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		overflow: hidden;
-		margin-top: 0.2em;
-		font-size: 0.78em;
-		line-height: 1.5;
-		color: rgb(var(--gray));
-	}
-	/* 全局 .post-list a:hover 会给整个链接加下划线,连预览文字一起划;
-	   这里覆盖成只给标题加下划线 */
 	.post-list .post-link:hover {
 		text-decoration: none;
+		background-color: rgba(var(--gray), 0.08);
+		color: var(--accent);
 	}
-	.post-link:hover .post-title {
-		text-decoration: underline;
+	:global(html.dark) .post-list .post-link:hover {
+		background-color: rgba(var(--gray), 0.14);
 	}
-	.date {
+	.post-title {
+		flex: 1;
+		min-width: 0;
+		font-size: 0.95em;
+		line-height: 1.5;
+	}
+	.post-meta {
 		flex-shrink: 0;
-		/* 固定宽度:一位数和两位数日期宽度不同,不给定宽标题起点会跟着错位 */
-		width: 7.2em;
-		font-size: 0.8em;
-		color: rgb(var(--gray));
-		font-variant-numeric: tabular-nums;
-		/* 顶部对齐时用一点上内边距,让日期和标题首行齐平 */
-		padding-top: 0.25em;
-	}
-	.comment-count {
-		flex-shrink: 0;
-		font-size: 0.8em;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.75em;
+		font-size: 0.78em;
 		color: rgb(var(--gray));
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 	}
-	/* 标题后的分类小标签:视频=灰,教程=橙,色相区分 */
+	.comment-count[hidden] {
+		display: none;
+	}
+	/* 标题后的分类小标签:视频=绿,教程=橙 */
 	.tag {
 		display: inline-block;
-		margin-left: 0.45em;
-		padding: 0.05em 0.4em;
-		font-size: 0.7em;
+		margin-left: 0.5em;
+		padding: 0.05em 0.42em;
+		font-size: 0.72em;
 		line-height: 1.4;
 		border-radius: 4px;
-		vertical-align: 0.15em;
+		vertical-align: 0.12em;
 		white-space: nowrap;
 	}
 	.tag-video {
@@ -266,5 +285,22 @@ const previews = posts.map((p) => {
 	:global(html.dark) .tag-tutorial {
 		color: #ffb86b;
 		background: rgba(255, 160, 60, 0.18);
+	}
+	@media (max-width: 520px) {
+		.tabs {
+			margin-bottom: 1.2em;
+		}
+		.post-link {
+			margin: 0 -0.35em;
+			padding: 0.48em 0.35em;
+			gap: 0.65em;
+		}
+		.post-title {
+			font-size: 0.92em;
+		}
+		.post-meta {
+			font-size: 0.75em;
+			gap: 0.5em;
+		}
 	}
 </style>

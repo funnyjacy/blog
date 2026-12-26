@@ -59,71 +59,63 @@ const { title, description, image = FallbackImage } = Astro.props;
 	document.addEventListener('astro:after-swap', applyThemeClass);
 </script>
 
-<!-- 导航高亮:构建时算死的 active class 在 SPA 换页后不适用(文章页不匹配任何导航),
-     每次换页后按当前路径重算;文章页归"首页"名下(文章列表就在首页)。
-     is:inline 保证每次换页都重新执行(Astro 会用 data-astro-rerun 语义处理) -->
-<script is:inline data-astro-rerun>
-	function updateActiveNav() {
-		const norm = (p) => p.replace(/\/+$/, '') || '/';
-		const path = norm(location.pathname);
-		const isPost =
-			/^\/blog\/.+/.test(location.pathname) &&
-			!['/blog/about/', '/blog/music/', '/blog/message-board/', '/blog/search/'].some((p) =>
-				location.pathname.startsWith(p),
-			);
-		// 文章页归"首页"名下;首页 href 带 base 前缀,归一化后是 '/blog'
-		const homeHref = norm(document.querySelector('a[data-nav-href="/blog/"]')?.dataset.navHref ?? '');
-		document.querySelectorAll('a[data-nav-href]').forEach((a) => {
-			const href = norm(a.dataset.navHref ?? '');
-			// 首页链接的 href 带 base 前缀(如 /blog/),归一化后是 '/blog' 不是 '/',
-			// 与 Astro.url 算出来的 base 一致;文章页归它名下
-			a.classList.toggle('active', path === href || (isPost && href === homeHref));
-		});
-	}
-	updateActiveNav();
-	document.addEventListener('astro:page-load', updateActiveNav);
+<!-- 导航高亮:每次换页后按当前路径重算,文章页归"首页"名下;全局只绑定一次 astro:page-load -->
+<script is:inline>
+	(function () {
+		if (window.__activeNavBound) return;
+		window.__activeNavBound = true;
+		function updateActiveNav() {
+			const norm = (p) => p.replace(/\/+$/, '') || '/';
+			const path = norm(location.pathname);
+			const isPost =
+				/^\/blog\/.+/.test(location.pathname) &&
+				!['/blog/about/', '/blog/music/', '/blog/message-board/', '/blog/search/'].some((p) =>
+					location.pathname.startsWith(p),
+				);
+			const homeHref = norm(document.querySelector('a[data-nav-href="/blog/"]')?.dataset.navHref ?? '');
+			document.querySelectorAll('a[data-nav-href]').forEach((a) => {
+				const href = norm(a.dataset.navHref ?? '');
+				a.classList.toggle('active', path === href || (isPost && href === homeHref));
+			});
+		}
+		updateActiveNav();
+		document.addEventListener('astro:page-load', updateActiveNav);
+	})();
 </script>
 
-<!-- 换页内容浮现(antfu.me 同款 slide-enter):每次换页后给 main 的关键子元素
-     打 data-enter-stage 标记,配合 global.css 里的 keyframes 整页一起淡入上浮。
-     每页结构不同,按页面类型分别取候选元素;不排延迟,元素同时起播。
-     is:inline + data-astro-rerun 保证 SPA 换页后重新执行(重新标注即重放动画) -->
-<script is:inline data-astro-rerun>
-	function markEnterStages() {
-		const main = document.querySelector('main');
-		if (!main) return;
-		// 点了导航里当前页自己的链接:ClientRouter 仍会 swap + 触发 page-load,
-		// 内容没变,重标只会让动画凭空重播 → 同 URL 直接跳过。
-		// 标记挂 window:swap 换文档但 window 不换,挂函数属性会随脚本重跑而丢
-		const url = location.pathname + location.search;
-		if (url === window.__enterLastUrl) return;
-		window.__enterLastUrl = url;
-		// 各类页面的进场元素候选:文章页取 hero/标题区/正文/评论等大块,
-		// 首页取标题+列表,音乐页取标题/歌单/播放器,通用页直接取 main 顶层子元素
-		let candidates;
-		const post = document.querySelector('article .prose');
-		if (post) {
-			candidates = [
-				document.querySelector('article .hero-image'),
-				post.querySelector('.title'),
-				...post.querySelectorAll(':scope > p, :scope > hr, :scope > pre, :scope > div, :scope > nav.post-nav, :scope > section.comments'),
-			];
-		} else {
-			// 通用页(关于/搜索等)与首页/音乐页:main 顶层子元素 + 列表条目,
-			// 全部同时淡入(不再逐条分级延迟)
-			candidates = [
-				...document.querySelectorAll('main > *'),
-				...document.querySelectorAll('main .post-list li, main .playlist li'),
-			];
+<!-- 换页内容浮现(antfu.me 同款 slide-enter):全局只绑定一次 astro:page-load,避免换页累加监听 -->
+<script is:inline>
+	(function () {
+		if (window.__enterStageBound) return;
+		window.__enterStageBound = true;
+		function markEnterStages() {
+			const main = document.querySelector('main');
+			if (!main) return;
+			const url = location.pathname + location.search;
+			if (url === window.__enterLastUrl) return;
+			window.__enterLastUrl = url;
+			let candidates;
+			const post = document.querySelector('article .prose');
+			if (post) {
+				candidates = [
+					document.querySelector('article .hero-image'),
+					post.querySelector('.title'),
+					...post.querySelectorAll(':scope > p, :scope > hr, :scope > pre, :scope > div, :scope > nav.post-nav, :scope > section.comments'),
+				];
+			} else {
+				candidates = [
+					...document.querySelectorAll('main > *'),
+					...document.querySelectorAll('main .post-list li, main .playlist li'),
+				];
+			}
+			for (const el of candidates) {
+				if (!el || !main.contains(el)) continue;
+				el.setAttribute('data-enter-stage', '');
+			}
 		}
-		// 只保留真实存在、还在文档里的元素;各元素同时起播(不排延迟)
-		for (const el of candidates) {
-			if (!el || !main.contains(el)) continue;
-			el.setAttribute('data-enter-stage', '');
-		}
-	}
-	markEnterStages();
-	document.addEventListener('astro:page-load', markEnterStages);
+		markEnterStages();
+		document.addEventListener('astro:page-load', markEnterStages);
+	})();
 </script>
 
 <!-- Canonical URL -->
