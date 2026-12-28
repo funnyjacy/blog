@@ -196,6 +196,121 @@ const base = import.meta.env.BASE_URL;
 			.prose :global(.copy-btn:hover) {
 				opacity: 1;
 			}
+			/* Markdown 脚注:正文右上角小角标 + 文末紧凑小字号说明 */
+			.prose :global(a[data-footnote-ref]) {
+				font-size: 0.75em;
+				padding: 0 0.2em;
+				border-radius: 3px;
+				text-decoration: none;
+				color: var(--accent);
+				scroll-margin-top: 2em;
+				transition: background-color 0.25s ease;
+			}
+			.prose :global(a[data-footnote-ref]:hover) {
+				text-decoration: underline;
+			}
+			.prose :global(a[data-footnote-ref]:target) {
+				background-color: color-mix(in srgb, var(--accent) 20%, transparent);
+			}
+			.prose :global(.footnotes) {
+				margin-top: 2.2em;
+				padding-top: 1em;
+				border-top: 1px solid rgb(var(--gray-light));
+				font-size: 0.8em;
+				line-height: 1.65;
+				color: rgb(var(--gray));
+			}
+			/* remark-gfm 默认插入的 h2#footnote-label 靠 sr-only 隐藏,全站未引 Tailwind 需手动隐藏 */
+			.prose :global(.footnotes .sr-only) {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				padding: 0;
+				margin: -1px;
+				overflow: hidden;
+				clip: rect(0, 0, 0, 0);
+				white-space: nowrap;
+				border: 0;
+			}
+			.prose :global(.footnotes ol) {
+				padding-left: 1.4em;
+				margin: 0;
+			}
+			.prose :global(.footnotes li) {
+				margin-bottom: 0.35em;
+				padding: 0.3em 0.55em;
+				border-left: 3px solid transparent;
+				border-radius: 6px;
+				scroll-margin-top: 1.5em;
+				transition:
+					background-color 0.25s ease,
+					border-color 0.25s ease,
+					color 0.25s ease;
+			}
+			.prose :global(.footnotes li:target) {
+				background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+				border-left-color: var(--accent);
+				color: rgb(var(--gray-dark));
+				animation: fn-flash 1s ease;
+			}
+			@keyframes fn-flash {
+				0% {
+					background-color: color-mix(in srgb, var(--accent) 28%, transparent);
+				}
+				100% {
+					background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+				}
+			}
+			.prose :global(.footnotes li p) {
+				margin: 0;
+			}
+			.prose :global(a[data-footnote-backref]) {
+				margin-left: 0.35em;
+				text-decoration: none;
+				color: var(--accent);
+			}
+			/* 脚注悬浮提示卡(类似 Typora):背景与正文拉开一层色差,配双层阴影与左侧强调条 */
+			:global(.fn-tooltip) {
+				position: fixed;
+				z-index: 60;
+				max-width: min(340px, calc(100vw - 24px));
+				padding: 0.7em 0.9em;
+				font-size: 0.82rem;
+				line-height: 1.6;
+				color: rgb(var(--gray-dark));
+				background: #f7f9fc;
+				border: 1px solid rgba(var(--gray), 0.28);
+				border-left: 3px solid var(--accent);
+				border-radius: 8px;
+				box-shadow:
+					0 10px 28px rgba(15, 18, 25, 0.14),
+					0 2px 6px rgba(15, 18, 25, 0.08);
+				opacity: 0;
+				pointer-events: none;
+				transform: translateY(4px);
+				transition:
+					opacity 0.16s ease,
+					transform 0.16s ease;
+			}
+			:global(html.dark .fn-tooltip) {
+				background: #222631;
+				border-color: rgba(138, 148, 170, 0.28);
+				border-left-color: var(--accent);
+				box-shadow:
+					0 12px 32px rgba(0, 0, 0, 0.55),
+					0 2px 8px rgba(0, 0, 0, 0.35);
+			}
+			:global(.fn-tooltip.show) {
+				opacity: 1;
+				pointer-events: auto;
+				transform: translateY(0);
+			}
+			:global(.fn-tooltip p) {
+				margin: 0;
+			}
+			:global(.fn-tooltip p + p) {
+				margin-top: 0.4em;
+			}
 		</style>
 	</head>
 
@@ -289,6 +404,83 @@ const base = import.meta.env.BASE_URL;
 			}
 			injectCopyButtons();
 			document.addEventListener('astro:page-load', injectCopyButtons);
+
+			// 脚注悬浮预览卡(类似 Typora):事件委托 + 单例浮层,零依赖且兼容 SPA 切页
+			if (!window.__fnTooltipBound) {
+				window.__fnTooltipBound = true;
+				let tip = null;
+				let hideTimer = null;
+
+				function getTip() {
+					if (!tip || !tip.isConnected) {
+						tip = document.createElement('div');
+						tip.className = 'fn-tooltip';
+						tip.setAttribute('role', 'tooltip');
+						tip.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+						tip.addEventListener('mouseleave', scheduleHide);
+						document.body.appendChild(tip);
+					}
+					return tip;
+				}
+
+				function hideTip() {
+					clearTimeout(hideTimer);
+					if (tip) tip.classList.remove('show');
+				}
+
+				function scheduleHide() {
+					clearTimeout(hideTimer);
+					hideTimer = setTimeout(hideTip, 150);
+				}
+
+				function showTip(ref) {
+					const targetId = ref.getAttribute('href')?.replace(/^#/, '');
+					const li = targetId ? document.getElementById(targetId) : null;
+					if (!li) return;
+
+					clearTimeout(hideTimer);
+					const clone = li.cloneNode(true);
+					for (const back of clone.querySelectorAll('a[data-footnote-backref]')) back.remove();
+
+					const el = getTip();
+					el.innerHTML = clone.innerHTML.trim();
+					el.classList.add('show');
+
+					// 按角标位置计算浮层坐标:优先放上方,顶部空间不足时翻到下方,左右钳制防溢出
+					const rect = ref.getBoundingClientRect();
+					const tipRect = el.getBoundingClientRect();
+					const pad = 12;
+					const gap = 8;
+					let left = rect.left + rect.width / 2 - tipRect.width / 2;
+					left = Math.max(pad, Math.min(left, window.innerWidth - tipRect.width - pad));
+					let top = rect.top - tipRect.height - gap;
+					if (top < pad) top = rect.bottom + gap;
+					el.style.left = `${Math.round(left)}px`;
+					el.style.top = `${Math.round(top)}px`;
+				}
+
+				document.addEventListener('mouseover', (e) => {
+					const ref = e.target?.closest?.('a[data-footnote-ref]');
+					if (ref) showTip(ref);
+				});
+				document.addEventListener('mouseout', (e) => {
+					const ref = e.target?.closest?.('a[data-footnote-ref]');
+					if (ref) scheduleHide();
+				});
+				document.addEventListener('focusin', (e) => {
+					const ref = e.target?.closest?.('a[data-footnote-ref]');
+					if (ref) showTip(ref);
+				});
+				document.addEventListener('focusout', (e) => {
+					const ref = e.target?.closest?.('a[data-footnote-ref]');
+					if (ref) scheduleHide();
+				});
+				document.addEventListener('click', (e) => {
+					if (e.target?.closest?.('a[data-footnote-ref]')) hideTip();
+				});
+				window.addEventListener('scroll', hideTip, { passive: true });
+				document.addEventListener('astro:before-swap', hideTip);
+			}
 
 			// 优先用 async Clipboard API,被拒(如 iframe/权限)时退回 execCommand 兜底
 			async function copyText(text) {
