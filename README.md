@@ -1,63 +1,48 @@
-# funnyjacy的博客
+# funnyjacy 的博客
 
-个人随想博客,部署在 https://funnyjacy.github.io/blog/ 。Astro 官方 blog 模板 + 暗色模式 + pagefind 全文搜索 + giscus 评论。
+基于 Astro 7 的个人博客，托管在 GitHub Pages。
 
-## 日常写一篇
+- 线上地址：[https://funnyjacy.github.io/blog/](https://funnyjacy.github.io/blog/)
+- RSS：[https://funnyjacy.github.io/blog/rss.xml](https://funnyjacy.github.io/blog/rss.xml)
 
-1. 在 `src/content/blog/` 新建 `.md` 文件(文件名即 URL,建议 `YYYY-MM-DD-标题.md`):
+## 写文章
 
-   ```yaml
-   ---
-   title: 标题
-   description: 一句话摘要(可省)
-   pubDate: 2026-11-06
-   ---
-   正文随便写 Markdown
-   ```
+在 `src/content/blog/` 新建 `.md`（建议命名 `YYYY-MM-DD-标题.md`），推送到 `main` 后由 GitHub Actions 自动构建部署：
 
-2. `git add -A && git commit -m "..." && git push`,约 3 分钟后线上生效。
+```yaml
+---
+title: 标题                       # 必填
+pubDate: 2026-12-28              # 必填
+description: 一句话摘要           # 可选
+updatedDate: 2026-12-29          # 可选
+category: 教程                    # 可选，填「教程」进入首页分类筛选
+video: /blog/videos/demo.mp4     # 可选，视频文章（带 /blog 前缀，自动标「视频」）
+videoPoster: /blog/videos/封面.jpg # 可选，视频封面
+---
+```
 
-## 正文图片大小
+## 常用写作语法
 
-- **默认**:全站正文图片自动缩到内容区的 80%(居中),在 `src/layouts/BlogPost.astro` 的 `.prose img` 里调整。
-- **单图控制**:在 md 里图片语法后跟第二对括号(不要有空格),由 remark-imgattr 插件解析:
-
+- **图片控制**：默认居中、80% 宽。在图片语法后紧跟第二对括号（无空格）可单图覆盖：
   ```markdown
-  ![说明](./xxx.assets/图.png)(width: 400)
-  ![说明](./xxx.assets/图.png)(style: max-width: 50%)
-  ![说明](./xxx.assets/图.png)(quality: 80)
+  ![说明](./xxx.assets/图.png)(width: 400, class: align-left)
   ```
+  常用属性：`width`、`style`、`quality`，对齐 `class` 支持 `align-left` / `align-right` / `full`。
+- **图片图注**：图片下方**空一行**，整段用一对 `*斜体*` 包裹（紧挨同行会被当作图片属性吞掉）。
+- **公式与脚注**：支持 KaTeX（`$...$` / `$$...$$`）和标准 Markdown 脚注（`[^1]`，支持悬停预览与点击跳转高亮）。
 
-  `width` 会按该尺寸生成更小的优化图(省流量),`style` 只影响显示。不加括号就是默认居中、80% 宽。
-- **对齐**:默认居中;想让图片靠左或靠右、或不缩小占满整栏,用 `class`:
+## 维护速查
 
-  ```markdown
-  ![说明](./xxx.assets/图.png)(class: align-left)    <!-- 靠左 -->
-  ![说明](./xxx.assets/图.png)(class: align-right)   <!-- 靠右 -->
-  ![说明](./xxx.assets/图.png)(class: full)          <!-- 占满整栏 -->
-  ```
-
-  可与其他属性组合:`(width: 400, class: align-left)`。
-- **注意**:改 `astro.config.mjs` 后 dev server 必须重启才能看到效果,生产构建不受影响。
-
-## 图片图注
-
-想让说明文字显示为图片正下方的居中小字(字号 0.8em、颜色同正文),把图注写成**独立一行、整段只用一对星号包起来**(与图片之间空一行):
-
-  ```markdown
-  ![武汉长江大桥](./xxx.assets/cc05.jpg)
-
-  *长江大桥，还挺好看的*
-  ```
-
-样式在 `src/layouts/BlogPost.astro` 的 `.prose :global(p:has(> em:only-child))` 里调整。
-
-**注意**:图注必须和图片**空一行**独立成段——remark-imgattr 会把图片同一行后面的内容当图片属性解析并删掉,紧挨着写图注会整行消失。
+- 站点信息、giscus 评论、Umami 统计：`src/consts.ts`
+- 关于页：`src/content/about.md`
+- 音乐歌单：`src/data/songs.js`
+- 静态资源：`public/`（站内引用需带 `/blog/` 前缀）
 
 ## 本地预览
 
-```sh
-npm run dev        # 开发服务器,搜索页不可用(索引是构建时生成的)
-npm run build && npx pagefind --site dist && npm run preview   # 完整预览(含搜索)
-```
+需要 Node.js `>= 22.23.4`：
 
+```bash
+npm run dev                                                    # 开发预览（不含搜索）
+npm run build && npx pagefind --site dist && npm run preview   # 完整预览（含搜索）
+```

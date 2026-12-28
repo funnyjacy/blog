@@ -1,37 +1,93 @@
 ---
-// 留言板:标题和引导语直接写死在模板里,评论区复用 Comment 组件(giscus)
+// 留言板:极简信笺卡片风,纯静态 HTML + CSS,评论区复用 Comment 组件(giscus)
 import BaseHead from '../components/BaseHead.astro';
 import Comment from '../components/Comment.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE } from '../consts';
+
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+const pageTitle = `留言板 - ${SITE_TITLE}`;
+const prompts = ['打个招呼', '文章反馈', '推荐首歌', '交换友链'];
 ---
 
 <!doctype html>
 <html lang="zh-CN" class="message-board">
 	<head>
-		<BaseHead title={`留言板 - ${SITE_TITLE}`} description="来即缘分，留下你想说的话" />
+		<BaseHead description="来即缘分，留下你想说的话" title={pageTitle}/>
 	</head>
 	<body>
-		<Header />
-		<main class="prose">
-			<h1>留言板</h1>
-			<p class="lead">欢迎留言</p>
-			<Comment />
+		<Header/>
+		<main class="board">
+			<section class="board-hero">
+				<img class="board-avatar" src={`${base}avatar.png`} alt="" width="56" height="56" />
+				<h1>留言板</h1>
+				<p class="lead">来即缘分，随便留点什么。</p>
+				<ul class="prompts" aria-label="留言话题参考">
+					{prompts.map((item) => <li>{item}</li>)}
+				</ul>
+			</section>
+			<Comment/>
 		</main>
-		<Footer />
+		<Footer/>
 	</body>
 </html>
 
 <style>
-	main.prose {
-		padding-top: 2em;
+	main.board {
+		padding-top: 2.2em;
+		padding-bottom: 3em;
 	}
-	h1 {
-		margin-bottom: 0.4em;
+	.board-hero {
+		text-align: center;
+		margin-bottom: 2em;
+	}
+	.board-avatar {
+		display: block;
+		margin: 0 auto 0.75em;
+		border-radius: 50%;
+		border: 2px solid rgb(var(--gray-light));
+		box-shadow: 0 4px 14px rgba(15, 18, 25, 0.08);
+	}
+	.board-hero h1 {
+		margin: 0 0 0.3em;
+		font-size: 1.9em;
 	}
 	.lead {
+		margin: 0 0 1.2em;
 		color: rgb(var(--gray));
-		margin-bottom: 2em;
+		font-size: 0.95em;
+	}
+	.prompts {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		font-size: 0.8em;
+		color: rgb(var(--gray));
+	}
+	.prompts li + li::before {
+		content: '·';
+		margin: 0 0.65em;
+		opacity: 0.6;
+	}
+	/* 收敛 Comment 组件顶部留白,让评论区直接融入页面背景 */
+	main.board :global(.comments) {
+		margin-top: 1.8em;
+		padding-top: 1.5em;
+	}
+	@media (max-width: 600px) {
+		main.board {
+			padding-top: 1.5em;
+		}
+		.board-hero {
+			margin-bottom: 1.5em;
+		}
+		.board-hero h1 {
+			font-size: 1.65em;
+		}
 	}
 </style>
