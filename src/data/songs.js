@@ -285,5 +285,16 @@ export default [
 		// 封面:《A Day Without Rain》官方专辑封面
 		cover: '/blog/covers/only-time.jpg',
 		added: '2026-12-08'
+	},
+	{
+		title: 'Love Yourself',
+		artist: 'Justin Bieber',
+		type: 'youtube',
+		// 音源:Justin Bieber 官方 Topic 音轨(收录于《Purpose》,2015)
+		src: 'p-IXgwqhfmg',
+		duration: '3:54',
+		// 封面:Spotify《Purpose》官方专辑封面
+		cover: '/blog/covers/love-yourself.jpg',
+		added: '2026-12-29'
 	}
 ];
