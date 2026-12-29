@@ -296,5 +296,16 @@ export default [
 		// 封面:Spotify《Purpose》官方专辑封面
 		cover: '/blog/covers/love-yourself.jpg',
 		added: '2026-12-29'
+	},
+	{
+		title: 'Still Falling For You',
+		artist: 'Ellie Goulding',
+		type: 'youtube',
+		// 音源:EllieGouldingVEVO 官方 MV(电影《Bridget Jones's Baby》原声,2016)
+		src: 'pvP_OwVSFpk',
+		duration: '4:12',
+		// 封面:Spotify《Still Falling For You》官方单曲封面
+		cover: '/blog/covers/still-falling-for-you.jpg',
+		added: '2026-12-29'
 	}
 ];
