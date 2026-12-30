@@ -146,7 +146,7 @@ export default [
 		src: 'b5EFKNmeovM',
 		duration: '4:55',
 		// 封面:Spotify《Romance》(王儷婷) 官方专辑封面,存本地避免直链失效
-		cover: '/blog/covers/haikushilan.jpg',
+		cover: '/blog/covers/haikushilan.webp',
 		added: '2026-11-23'
 	},
 	{
@@ -156,7 +156,7 @@ export default [
 		src: 'FtMhJH_rui4',
 		duration: '4:05',
 		// 封面:Spotify《Your Name.》官方专辑封面
-		cover: '/blog/covers/date.jpg',
+		cover: '/blog/covers/date.webp',
 		added: '2026-11-23'
 	},
 	{
@@ -166,7 +166,7 @@ export default [
 		src: 'wpkS2DU_qMs',
 		duration: '3:34',
 		// 封面:Spotify《Big Big World》官方专辑封面
-		cover: '/blog/covers/bigbigworld.jpg',
+		cover: '/blog/covers/bigbigworld.webp',
 		added: '2026-11-23'
 	},
 	{
@@ -176,7 +176,7 @@ export default [
 		src: '5dA6S_1aRr8',
 		duration: '3:52',
 		// 封面:Spotify《送你一朵小红花 - Single》官方封面
-		cover: '/blog/covers/xiaohonghua.jpg',
+		cover: '/blog/covers/xiaohonghua.webp',
 		added: '2026-11-25'
 	},
 	{
@@ -186,7 +186,7 @@ export default [
 		src: 'JeDUkQlBR14',
 		duration: '2:04',
 		// 封面:网易云《忙しい生活「人山人海」》官方专辑封面
-		cover: '/blog/covers/busy-live-crowd.jpg',
+		cover: '/blog/covers/busy-live-crowd.webp',
 		added: '2026-11-27'
 	},
 	{
@@ -196,7 +196,7 @@ export default [
 		src: 'D_N11vt5gZE',
 		duration: '2:29',
 		// 封面:网易云《天気の子 新海誠作品〜ピアノで聴くアニメ映画音楽》官方专辑封面
-		cover: '/blog/covers/kazoku-no-jikan-piano.jpg',
+		cover: '/blog/covers/kazoku-no-jikan-piano.webp',
 		added: '2026-11-27'
 	},
 	{
@@ -206,7 +206,7 @@ export default [
 		src: 'hFVIh_XKawY',
 		duration: '3:46',
 		// 封面:网易云《回到海洋》官方专辑封面
-		cover: '/blog/covers/seagull.jpg',
+		cover: '/blog/covers/seagull.webp',
 		added: '2026-11-29'
 	},
 	{
@@ -217,7 +217,7 @@ export default [
 		src: 'S6RH0Ev0NqY',
 		duration: '3:17',
 		// 封面:Spotify《Hana》官方专辑封面
-		cover: '/blog/covers/hana.jpg',
+		cover: '/blog/covers/hana.webp',
 		added: '2026-12-01'
 	},
 	{
@@ -228,7 +228,7 @@ export default [
 		src: 'p-Qu614bYgY',
 		duration: '2:39',
 		// 封面:网易云《The Odyssey (Original Motion Picture Soundtrack)》官方专辑封面
-		cover: '/blog/covers/sirens.jpg',
+		cover: '/blog/covers/sirens.webp',
 		added: '2026-12-01'
 	},
 	{
@@ -239,7 +239,7 @@ export default [
 		src: '8DVfI_Muv_A',
 		duration: '5:41',
 		// 封面:同《The Odyssey》原声专辑,与 Sirens 共用一张专辑图
-		cover: '/blog/covers/sirens.jpg',
+		cover: '/blog/covers/sirens.webp',
 		added: '2026-12-01'
 	},
 	{
@@ -250,7 +250,7 @@ export default [
 		src: 'KyPFyKU5Aq8',
 		duration: '4:12',
 		// 封面:网易云《陪你度过漫长岁月》官方单曲封面
-		cover: '/blog/covers/peini.jpg',
+		cover: '/blog/covers/peini.webp',
 		added: '2026-12-01'
 	},
 	{
@@ -261,7 +261,7 @@ export default [
 		src: 'KBVJSxHBouE',
 		duration: '5:07',
 		// 封面:《あすなろ白書》原声带官方封面(从官方 Topic 视频缩略图裁成方形)
-		cover: '/blog/covers/kaze-no-youni.jpg',
+		cover: '/blog/covers/kaze-no-youni.webp',
 		added: '2026-12-01'
 	},
 	{
@@ -272,7 +272,7 @@ export default [
 		src: 'k9JZXiQifHQ',
 		duration: '3:43',
 		// 封面:《Grand Theft Auto VI: The Album》官方专辑封面
-		cover: '/blog/covers/crazy-for-you.jpg',
+		cover: '/blog/covers/crazy-for-you.webp',
 		added: '2026-12-05'
 	},
 	{
@@ -283,7 +283,7 @@ export default [
 		src: '7wfYIMyS_dI',
 		duration: '3:38',
 		// 封面:《A Day Without Rain》官方专辑封面
-		cover: '/blog/covers/only-time.jpg',
+		cover: '/blog/covers/only-time.webp',
 		added: '2026-12-08'
 	},
 	{
@@ -294,7 +294,7 @@ export default [
 		src: 'p-IXgwqhfmg',
 		duration: '3:54',
 		// 封面:Spotify《Purpose》官方专辑封面
-		cover: '/blog/covers/love-yourself.jpg',
+		cover: '/blog/covers/love-yourself.webp',
 		added: '2026-12-29'
 	},
 	{
@@ -305,7 +305,7 @@ export default [
 		src: 'pvP_OwVSFpk',
 		duration: '4:12',
 		// 封面:Spotify《Still Falling For You》官方单曲封面
-		cover: '/blog/covers/still-falling-for-you.jpg',
+		cover: '/blog/covers/still-falling-for-you.webp',
 		added: '2026-12-29'
 	}
 ];

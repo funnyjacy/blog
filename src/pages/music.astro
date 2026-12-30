@@ -300,10 +300,17 @@ import songs from '../data/songs.js';
 			seeking = false;
 		});
 
-		// 换页回来时正在播:恢复高亮和播放栏(条目顺序跨换页一致,按索引映射)
+		// 换页回来时正在播:恢复高亮、播放栏以及歌名和封面(条目顺序跨换页一致,按索引映射)
 		if (current >= 0 && items[current]) {
-			items[current].classList.add('playing');
+			const activeItem = items[current];
+			activeItem.classList.add('playing');
 			playerBar.hidden = false;
+			const title = activeItem.querySelector('.song-title')?.textContent ?? '';
+			const artist = activeItem.querySelector('.song-artist')?.textContent ?? '';
+			nowPlaying.textContent = title && artist ? `${title} - ${artist}` : title;
+			const cover = activeItem.querySelector<HTMLImageElement>('.song-cover');
+			barCover.src = cover?.src ?? '';
+			barCover.hidden = !cover;
 		}
 	}
 
@@ -517,7 +524,7 @@ import songs from '../data/songs.js';
 		cursor: pointer;
 		font-size: 1.1em;
 		padding: 0.2em 0.4em;
-		color: var(--black);
+		color: rgb(var(--black));
 	}
 	.seek {
 		flex: 1;

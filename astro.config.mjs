@@ -1,5 +1,6 @@
 // @ts-check
 
+import { unified } from '@astrojs/markdown-remark';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import rehypeKatex from 'rehype-katex';
@@ -16,8 +17,10 @@ export default defineConfig({
 	prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
 	integrations: [mdx(), sitemap()],
 	markdown: {
-		remarkPlugins: [remarkImgattr, remarkMath],
-		rehypePlugins: [rehypeKatex],
+		processor: unified({
+			remarkPlugins: [remarkImgattr, remarkMath],
+			rehypePlugins: [rehypeKatex],
+		}),
 	},
 	fonts: [
 		{

@@ -1,26 +1,50 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import 'katex/dist/katex.min.css';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import Comment from '../components/Comment.astro';
+import KatexStyles from '../components/KatexStyles.astro';
 
 type Props = CollectionEntry<'blog'>['data'] & {
 	prev?: { slug: string; title: string };
 	next?: { slug: string; title: string };
+	wordCount?: number;
+	readingMinutes?: number;
+	hasMath?: boolean;
 };
 
-const { title, description, pubDate, updatedDate, heroImage, video, videoPoster, prev, next } = Astro.props;
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	video,
+	videoPoster,
+	prev,
+	next,
+	wordCount,
+	readingMinutes,
+	hasMath = false,
+} = Astro.props;
 // base 为 '/blog'(不带尾斜杠),拼文章链接时手动补 '/'
 const base = import.meta.env.BASE_URL;
 ---
 
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={title} description={description ?? title} />
+		<BaseHead
+			title={title}
+			description={description ?? title}
+			image={heroImage}
+			type="article"
+			pubDate={pubDate}
+			updatedDate={updatedDate}
+		/>
+		{hasMath && <KatexStyles />}
 		<style>
 			.hero-image {
 				width: 100%;
@@ -60,6 +84,7 @@ const base = import.meta.env.BASE_URL;
 				height: auto;
 				display: block;
 				margin: 1em auto;
+				cursor: zoom-in;
 			}
 			.prose :global(img.align-left) {
 				margin-left: 0;
@@ -311,11 +336,114 @@ const base = import.meta.env.BASE_URL;
 			:global(.fn-tooltip p + p) {
 				margin-top: 0.4em;
 			}
+			.reading-meta {
+				font-size: 0.88em;
+			}
+			/* 顶部极细阅读进度条:层级略低于换页进度条(100),不遮挡交互 */
+			.reading-progress {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				height: 2px;
+				z-index: 90;
+				pointer-events: none;
+			}
+			.reading-progress-bar {
+				width: 100%;
+				height: 100%;
+				background: var(--accent);
+				opacity: 0.78;
+				transform: scaleX(0);
+				transform-origin: 0 50%;
+				will-change: transform;
+			}
+			/* 轻量回到顶部按钮 */
+			.back-to-top {
+				position: fixed;
+				right: 1.25rem;
+				bottom: 1.5rem;
+				z-index: 50;
+				width: 2.35rem;
+				height: 2.35rem;
+				border-radius: 50%;
+				border: 1px solid rgba(var(--gray), 0.28);
+				background: var(--header-bg);
+				color: rgb(var(--gray-dark));
+				font-size: 1rem;
+				line-height: 1;
+				cursor: pointer;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				box-shadow: 0 4px 14px rgba(15, 18, 25, 0.12);
+				opacity: 0;
+				transform: translateY(8px);
+				pointer-events: none;
+				transition:
+					opacity 0.18s ease,
+					transform 0.18s ease,
+					color 0.15s ease,
+					border-color 0.15s ease;
+			}
+			.back-to-top.show {
+				opacity: 0.9;
+				transform: translateY(0);
+				pointer-events: auto;
+			}
+			.back-to-top:hover {
+				opacity: 1;
+				color: var(--accent);
+				border-color: var(--accent);
+			}
+			:global(html.dark) .back-to-top {
+				box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+			}
+			/* 原生 dialog 图片放大预览(Lightbox) */
+			.img-lightbox {
+				padding: 0;
+				border: none;
+				background: transparent;
+				max-width: min(94vw, 1200px);
+				max-height: 92vh;
+				overflow: visible;
+				cursor: zoom-out;
+			}
+			.img-lightbox::backdrop {
+				background: rgba(15, 18, 25, 0.78);
+				backdrop-filter: blur(3px);
+			}
+			.img-lightbox img {
+				display: block;
+				max-width: min(94vw, 1200px);
+				max-height: 92vh;
+				width: auto;
+				height: auto;
+				margin: auto;
+				border-radius: 8px;
+				box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+			}
+			@media (max-width: 600px) {
+				.back-to-top {
+					right: 0.85rem;
+					bottom: 1rem;
+					width: 2.15rem;
+					height: 2.15rem;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				.reading-progress {
+					display: none;
+				}
+			}
 		</style>
 	</head>
 
 	<body>
 		<Header />
+		<div class="reading-progress" aria-hidden="true">
+			<div id="reading-progress-bar" class="reading-progress-bar"></div>
+		</div>
 		<main>
 			<article data-pagefind-body>
 				<div class="hero-image">
@@ -325,6 +453,9 @@ const base = import.meta.env.BASE_URL;
 					<div class="title">
 						<div class="date">
 							<FormattedDate date={pubDate} />
+							{wordCount && readingMinutes && (
+								<span class="reading-meta"> · 约 {wordCount.toLocaleString('zh-CN')} 字 · 预计阅读 {readingMinutes} 分钟</span>
+							)}
 						</div>
 						<h1>{title}</h1>
 						{description && <p class="description">{description}</p>}
@@ -377,6 +508,10 @@ const base = import.meta.env.BASE_URL;
 				</div>
 			</article>
 		</main>
+		<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+		<dialog id="img-lightbox" class="img-lightbox" aria-label="图片放大预览">
+			<img alt="" />
+		</dialog>
 		<Footer />
 		<script>
 			// 代码块右上角复制按钮:纯原生 JS,给每个 pre 包一层定位容器并注入按钮。
@@ -480,6 +615,68 @@ const base = import.meta.env.BASE_URL;
 				});
 				window.addEventListener('scroll', hideTip, { passive: true });
 				document.addEventListener('astro:before-swap', hideTip);
+			}
+
+			// 阅读体验增强:顶部阅读进度条 + 回到顶部按钮 + 原生 dialog 图片点击放大(SPA 换页安全)
+			if (!window.__postEnhanceBound) {
+				window.__postEnhanceBound = true;
+
+				function updateScrollUI() {
+					const bar = document.getElementById('reading-progress-bar');
+					const topBtn = document.getElementById('back-to-top');
+					if (!bar && !topBtn) return;
+					const scrollTop = window.scrollY || document.documentElement.scrollTop;
+					if (bar) {
+						const article = document.querySelector('article');
+						const total = article
+							? Math.max(1, article.offsetTop + article.offsetHeight - window.innerHeight)
+							: Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+						const ratio = Math.min(1, Math.max(0, scrollTop / total));
+						bar.style.transform = `scaleX(${ratio})`;
+					}
+					if (topBtn) {
+						topBtn.classList.toggle('show', scrollTop > 400);
+					}
+				}
+
+				function scheduleScrollUI() {
+					updateScrollUI();
+				}
+
+				window.addEventListener('scroll', scheduleScrollUI, { passive: true });
+				window.addEventListener('resize', scheduleScrollUI, { passive: true });
+				document.addEventListener('astro:page-load', updateScrollUI);
+
+				document.addEventListener('click', (e) => {
+					const target = e.target;
+					if (!(target instanceof Element)) return;
+
+					const topBtn = target.closest('#back-to-top');
+					if (topBtn) {
+						const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+						window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+						return;
+					}
+
+					const img = target.closest('.prose img');
+					if (img instanceof HTMLImageElement) {
+						const dialog = document.getElementById('img-lightbox');
+						const preview = dialog?.querySelector('img');
+						if (dialog instanceof HTMLDialogElement && preview instanceof HTMLImageElement) {
+							preview.src = img.currentSrc || img.src;
+							preview.alt = img.alt || '';
+							if (!dialog.open) dialog.showModal();
+						}
+						return;
+					}
+
+					const dialog = target.closest('#img-lightbox');
+					if (dialog instanceof HTMLDialogElement && dialog.open) {
+						dialog.close();
+					}
+				});
+
+				updateScrollUI();
 			}
 
 			// 优先用 async Clipboard API,被拒(如 iframe/权限)时退回 execCommand 兜底
