@@ -1,8 +1,15 @@
 ---
 import { GISCUS } from '../consts';
 
+interface Props {
+	// 可选:指定共享的 Discussion 标题(如 'blog/message-board/'),传入时切为 specific 映射
+	term?: string;
+}
+
+const { term } = Astro.props;
 // GISCUS.repoId 未配置时不渲染评论,避免加载报错
 const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+const mapping = term ? 'specific' : GISCUS.mapping;
 ---
 
 {
@@ -15,7 +22,8 @@ const enabled = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
 				data-repo-id={GISCUS.repoId}
 				data-category={GISCUS.category}
 				data-category-id={GISCUS.categoryId}
-				data-mapping={GISCUS.mapping}
+				data-mapping={mapping}
+				data-term={term}
 				data-strict="0"
 				data-reactions-enabled="1"
 				data-emit-metadata="0"

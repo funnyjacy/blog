@@ -1,6 +1,7 @@
 ---
 // 关于页正文在 src/content/about.md,改那个文件即可,本页只是壳
 import BaseHead from '../components/BaseHead.astro';
+import Comment from '../components/Comment.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
@@ -16,6 +17,7 @@ import AboutContent from '../content/about.md';
 		<Header />
 		<main class="prose">
 			<AboutContent />
+			<Comment term="blog/message-board/" />
 		</main>
 		<Footer />
 	</body>
